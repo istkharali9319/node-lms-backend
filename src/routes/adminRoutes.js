@@ -44,8 +44,16 @@ router.get('/courses', admin.getCourses);
 router.post('/courses', admin.createCourse);
 router.patch('/courses/:id', admin.updateCourse);
 router.delete('/courses/:id', admin.deleteCourse);
+router.get('/courses/:id/content', admin.getCourseContent);
+router.put('/courses/:id/content', admin.updateCourseContent);
 
 // Orders
 router.get('/orders', admin.getOrders);
+
+// Blogs
+router.get('/blogs', admin.getBlogs);
+router.post('/blogs', admin.createBlog);
+router.patch('/blogs/:id', admin.updateBlog);
+router.delete('/blogs/:id', admin.deleteBlog);
 
 module.exports = router;

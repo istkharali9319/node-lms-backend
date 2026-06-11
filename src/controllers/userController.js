@@ -1,13 +1,21 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Course = require('../models/Course');
 const Enrollment = require('../models/Enrollment');
 const { success, error, paginated } = require('../utils/apiResponse');
+const asyncHandler = require('../middleware/asyncHandler');
 
-exports.getProfile = async (req, res) => {
-  const user = await User.findById(req.params.id || req.user.id);
+exports.getProfile = asyncHandler(async (req, res) => {
+  const rawId = req.params.id;
+  const userId = rawId && rawId !== 'me' && mongoose.Types.ObjectId.isValid(rawId)
+    ? rawId
+    : req.user?.id;
+
+  if (!userId) return error(res, 'Not authenticated', 401);
+  const user = await User.findById(userId);
   if (!user) return error(res, 'User not found', 404);
   success(res, user);
-};
+});
 
 exports.updateProfile = async (req, res) => {
   const allowed = ['name', 'bio', 'headline', 'website', 'social'];
@@ -81,7 +89,7 @@ exports.getAllInstructors = async (req, res) => {
 
 exports.getDashboardStats = async (req, res) => {
   const [enrollments, completedCount] = await Promise.all([
-    Enrollment.find({ student: req.user.id }).populate('course', 'title thumbnail'),
+    Enrollment.find({ student: req.user.id }).populate('course', 'title thumbnail slug instructor'),
     Enrollment.countDocuments({ student: req.user.id, status: 'completed' }),
   ]);
 
